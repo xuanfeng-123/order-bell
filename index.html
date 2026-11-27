@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小馆点餐 · 下单与接单提醒</title>
+  <meta name="description" content="顾客扫码点餐，商家端实时收到新订单提醒。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">🍜</div>
+        <div class="brand-text">
+          <strong>小馆点餐</strong>
+          <small>扫码下单 · 厨房实时提醒</small>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="切换视图">
+        <button class="tab active" data-view="customer" type="button">我要点餐</button>
+        <button class="tab" data-view="merchant" type="button">
+          商家接单 <span id="navBadge" class="badge hidden">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 顾客端 -->
+      <section id="customerView" class="view active">
+        <div class="hero">
+          <div>
+            <span class="pill">营业中 · 现点现做</span>
+            <h1>今天想吃点什么？</h1>
+            <p>选好菜品、填上桌号，下单后厨房立刻收到提醒。</p>
+          </div>
+          <div class="hero-emoji" aria-hidden="true">🥢</div>
+        </div>
+
+        <div class="customer-layout">
+          <div class="menu-panel">
+            <div class="section-head">
+              <h2>菜单</h2>
+              <span class="muted">共 <span id="dishCount">0</span> 道</span>
+            </div>
+            <div id="menuList" class="menu-list"></div>
+          </div>
+
+          <aside class="cart-panel">
+            <div class="section-head">
+              <h2>购物车</h2>
+              <button id="clearCartBtn" class="text-btn" type="button">清空</button>
+            </div>
+            <div id="cartItems" class="cart-items">
+              <div class="empty-cart">还没选菜，点菜单上的 + 加进来吧</div>
+            </div>
+            <div class="cart-form">
+              <label class="field">
+                <span>桌号 <em>*</em></span>
+                <input id="tableNo" type="text" maxlength="12" placeholder="例如 A3 / 包间1" autocomplete="off">
+              </label>
+              <label class="field">
+                <span>备注</span>
+                <input id="note" type="text" maxlength="80" placeholder="少辣、不要香菜…" autocomplete="off">
+              </label>
+              <div class="total-row">
+                <span>合计</span>
+                <strong id="total">¥0</strong>
+              </div>
+              <button id="submitBtn" class="primary-btn" type="button">提交订单</button>
+              <p class="hint">提交后可在下方看到订单状态</p>
+            </div>
+          </aside>
+        </div>
+
+        <div id="myOrder" class="my-order hidden">
+          <div class="my-order-head">
+            <span>我的订单</span>
+            <button id="dismissOrderBtn" class="text-btn" type="button">完成 / 关闭</button>
+          </div>
+          <div id="myOrderBody"></div>
+        </div>
+      </section>
+
+      <!-- 商家端 -->
+      <section id="merchantView" class="view">
+        <div class="merchant-head">
+          <div>
+            <h2>接单台</h2>
+            <p id="syncStatus" class="muted">等待连接…</p>
+          </div>
+          <div class="merchant-actions">
+            <button id="enableNotifyBtn" class="ghost-btn" type="button">开启弹窗提醒</button>
+            <button id="soundToggleBtn" class="ghost-btn" type="button">🔔 声音开</button>
+          </div>
+        </div>
+
+        <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
+
+        <div class="stats">
+          <div class="stat-card"><span>待处理</span><strong id="statPending">0</strong></div>
+          <div class="stat-card"><span>今日订单</span><strong id="statToday">0</strong></div>
+          <div class="stat-card"><span>今日营业额</span><strong id="statRevenue">¥0</strong></div>
+        </div>
+
+        <div class="section-head">
+          <h2>订单列表</h2>
+          <span class="muted">每 3 秒自动刷新</span>
+        </div>
+        <div id="orderList" class="order-list">
+          <div class="empty-cart">加载中…</div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
